@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>System Diagnostic</title>
+    <style>
+        body { margin: 0; background: #000; color: #fff; font-family: -apple-system, sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; overflow: hidden; }
+        
+        /* Şiddetli Flaş Katmanı */
+        #flash { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: white; opacity: 0; z-index: 1000; pointer-events: none; 
+        }
+        
+        /* Apple Stili Uyarı */
+        .alert { width: 270px; background: rgba(245, 245, 245, 0.98); backdrop-filter: blur(20px); border-radius: 14px; text-align: center; z-index: 500; }
+        .content { padding: 20px; border-bottom: 0.5px solid #BCBCC0; }
+        .title { font-weight: 600; font-size: 17px; color: #000; }
+        .msg { font-size: 13px; color: #333; margin-top: 5px; }
+        .btn { width: 100%; padding: 12px; color: #007AFF; font-size: 17px; background: none; border: none; cursor: pointer; font-weight: 600; }
+
+        /* Terminal Akışı */
+        #terminal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; padding: 25px; box-sizing: border-box; background: #000; color: #ffffff; font-family: monospace; font-size: 14px; z-index: 100; overflow: hidden; }
+        #status { position: fixed; bottom: 50px; width: 100%; text-align: center; color: #FF3B30; font-size: 13px; display: none; z-index: 110; font-weight: 600; }
+    </style>
+</head>
+<body onclick="startPrank()">
+
+    <div id="flash"></div>
+
+    <div id="permissionBox" class="alert">
+        <div class="content">
+            <div class="title">Security Alert</div>
+            <div class="msg">System ID: 0x882. Hardware verification required.</div>
+        </div>
+        <button class="btn" onclick="startPrank()">Allow Access</button>
+    </div>
+
+    <div id="terminal"></div>
+    <div id="status">● कैमरा एक्सेस की अनुमति दी गई (Kamera erişimi onaylandı)</div>
+
+    <script>
+        let isStarted = false;
+
+        // Dahili Anakart Zorlanma Sesi (Cızırtı)
+        function playGlitchSound() {
+            let audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            let bufferSize = 2 * audioCtx.sampleRate,
+            noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate),
+            output = noiseBuffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) { output[i] = Math.random() * 2 - 1; }
+            let whiteNoise = audioCtx.createBufferSource();
+            whiteNoise.buffer = noiseBuffer;
+            whiteNoise.loop = true;
+            let filter = audioCtx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.value = 500;
+            whiteNoise.connect(filter);
+            filter.connect(audioCtx.destination);
+            whiteNoise.start();
+            return {source: whiteNoise, ctx: audioCtx};
+        }
+
+        function startPrank() {
+            if(isStarted) return;
+            isStarted = true;
+
+            // 1. Ses motorunu başlat
+            let sound = playGlitchSound();
+
+            document.getElementById('permissionBox').style.display = 'none';
+            document.getElementById('terminal').style.display = 'block';
+
+            // 2. ÇİFT FLAŞ PATLAMASI
+            let f = document.getElementById('flash');
+            
+            // İlk Flaş
+            f.style.transition = "none";
+            f.style.opacity = "1";
+            setTimeout(() => {
+                f.style.transition = "opacity 0.4s";
+                f.style.opacity = "0";
+                
+                // İkinci Flaş (300ms sonra)
+                setTimeout(() => {
+                    f.style.transition = "none";
+                    f.style.opacity = "1";
+                    setTimeout(() => {
+                        f.style.transition = "opacity 1.2s"; // Daha yavaş sönen, ekranı beyaz bırakan efekt
+                        f.style.opacity = "0";
+                    }, 150);
+                }, 300);
+            }, 100);
+
+            // 3. Hintçe Kod Akışı
+            const hindiCodes = ["सिस्टम हैक", "डेटा ट्रांसफर", "कैमरा एक्सेस", "छवि सहेजी गई", "सर्वर त्रुटि", "फ़ोटो कैप्चर", "0x8F2A"];
+            let term = document.getElementById('terminal');
+            let j = 0;
+            let timer = setInterval(() => {
+                let code = hindiCodes[Math.floor(Math.random() * hindiCodes.length)];
+                term.innerHTML += `> ${code} [${Math.random().toString(16).substring(2,6)}] ... <span style="color:#aaa">OK</span><br>`;
+                j++;
+                if(j > 35) {
+                    clearInterval(timer);
+                    sound.source.stop(); 
+                    document.getElementById('status').style.display = 'block';
+                }
+            }, 90);
+        }
+    </script>
+</body>
+</html>
